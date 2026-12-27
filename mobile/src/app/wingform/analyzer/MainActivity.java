@@ -81,7 +81,7 @@ public final class MainActivity extends Activity {
             conn.setConnectTimeout(7000);
             conn.setReadTimeout(9500);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent","Wingform/1.4 (RC price lookup)");
+            conn.setRequestProperty("User-Agent","Wingform/1.5 (RC price lookup)");
             conn.setRequestProperty("Cache-Control","no-cache");
             if(conn.getResponseCode()!=200)return plainPage(null);
             long stop=android.os.SystemClock.elapsedRealtime()+14000;
@@ -184,6 +184,7 @@ public final class MainActivity extends Activity {
                     || "www.theampeer.org".equals(host) || "mar-c.org".equals(host)
                     || "rees52.com".equals(host) || "stemvolt.in".equals(host) || "aeromodellingtutor.in".equals(host)
                     || "indianrobostore.com".equals(host)
+                    || "en.rcsunnysky.com".equals(host)
                     || "www.flyrobo.in".equals(host)
                     || "robokits.co.in".equals(host)
                     || "robu.in".equals(host)

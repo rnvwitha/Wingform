@@ -1,12 +1,12 @@
 # How Wingform picks a build
 
-The catalogue search in `src/budget.js` checks rectangular wing and tail geometry, weight allowances, available packs and combinations of controls, electronics, radio gear and structural materials. It retains the highest trainer score at each distinct cost. The score reflects estimated handling, span, reinforcement, control options and battery capacity for the weight. These are design heuristics.
+The catalogue search in `src/budget.js` checks rectangular wing and tail geometry, weight allowances, available packs and combinations of controls, electronics, radio gear and structural materials. At equal cost it prefers published test data, then the highest trainer score. The score reflects estimated handling, span, reinforcement, control options and battery capacity for the weight. These are design heuristics.
 
-The planner subtracts owned items and adds the selected reserve, rounded up to a rupee, plus the shipping and tax amount entered. Prices for store items must be current and in stock when online, unless covered by owned quantities or a manual price. Estimated consumables and manual prices are labelled separately.
+The planner subtracts owned items and adds the selected reserve, rounded up to a rupee, plus the shipping and tax amount entered. The app first tries verified in-stock items, local quotes and owned equipment. If no build fits or a documented motor test can replace a provisional pairing, it can use estimated prices for missing listings and local sheets. Confirmed sold-out listings stay excluded. If they block every design, a planning-only estimate flags the parts requiring another supplier. Estimated consumables and manual prices are labelled separately.
 
 ## Comparing results
 
-- **AI match** uses a pairwise logistic ranking model written in JavaScript. Candidates must fit the budget and fall within six points of the highest affordable trainer score. The model weighs cost proximity, trainer score, wing loading, servo choices, reinforcement and money saved. Proximity increases across the last 8% of the budget. A higher price alone cannot override the six-point cutoff.
+- **AI match** uses a pairwise logistic ranking model written in JavaScript. If any affordable option has a published motor and prop test, the AI match considers only those options. Candidates must fit the budget and fall within six points of the highest eligible trainer score. See [compatibility checks](COMPATIBILITY.md). The model weighs cost proximity, trainer score, wing loading, servo choices, reinforcement and money saved. Proximity increases across the last 8% of the budget. A higher price alone cannot override the six-point cutoff.
 - **Closest cost** selects the greatest eligible total at or below the budget. It may have a lower trainer score than the AI match.
 - **Spend less** looks for a saving of at least ₹100 and 4.5% of the AI match, selecting the strongest trainer score within that limit. When only smaller savings are possible, it shows the lowest total available.
 

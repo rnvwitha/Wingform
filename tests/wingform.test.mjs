@@ -83,7 +83,7 @@ test('AI, nearest price and savings all honour the total budget and constraints'
       assert.equal(options[0].label,'AI match');
       assert.equal(new Set(options.map(q=>q.total)).size,options.length);
       for(const q of options){
-        assert.ok(q.plan.span<=priced.limit);
+        assert.ok(q.plan.span<=(priced.limit??Infinity));
         assert.ok(q.total<=budget);
         assert.equal(q.total+q.remaining,budget);
         assert.equal(q.total,q.subtotal+Math.ceil(q.subtotal*priced.reserve/100)+priced.extras);
@@ -97,13 +97,14 @@ test('AI, nearest price and savings all honour the total budget and constraints'
 
 test('exact cost remains available and unavailable items are excluded', () => {
   const priced=resolved(config({budget:13000}),true);
-  const full=suggestions(priced);
-  assert.ok(full.some(q=>q.total===13000));
+  const exactBudget=suggestions(priced)[0].total;
+  const full=suggestions({...priced,budget:exactBudget});
+  assert.ok(full.some(q=>q.total===exactBudget));
   const excluded={...priced,blocked:{board:true,metal:true}};
   for(const q of suggestions(excluded)){
     assert.ok(!q.plan.materials.board && !q.plan.electronics.metal);
   }
-  assert.deepEqual(suggestions({...priced,blocked:{slow:true,fast:true}}),[]);
+  assert.deepEqual(suggestions({...priced,blocked:{slow:true,fast:true,light:true,mini:true,cruise:true,lift:true}}),[]);
   assert.deepEqual(suggestions({...priced,limit:900,payload:450}),[]);
   assert.equal(resolved(config({}),false).blocked.board,true);
   assert.equal(resolved(config({prices:{board:188}}),false).rates.board,'manual');

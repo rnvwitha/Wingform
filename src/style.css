@@ -431,3 +431,29 @@ details ul{padding-left:20px}
  .kit-row{font-size:.8rem}
  .bestplan{margin-bottom:10px}
 }
+.price-note,.reuse{margin:12px 0;padding:11px 13px;border-radius:10px;font-size:.83rem;line-height:1.5}
+.price-note{color:#734712;background:#fff6e6;border:1px solid #f3deb4}
+.reuse{color:#233e68;background:#f0f5fc}
+.reuse div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px;margin:6px 0}
+.reuse strong{font-variant-numeric:tabular-nums}
+.reuse small{display:block;color:#51637d;font-size:.77rem}
+.span-options{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;margin-top:12px}
+.planner .fit-toggle{display:flex;align-items:center;gap:7px;min-height:28px;cursor:pointer;margin:3px 0;font-size:.85rem}
+.planner .fit-toggle input{margin:0;accent-color:#225fe6;width:16px;height:16px}
+.span-options .textblue{font-size:.82rem;min-height:28px}
+#constraints label:not(.fit-toggle){margin-top:12px}
+#span-note[hidden]{display:none}
+#span-note{margin:8px 0}
+.planner .power-check,.planner #motor-compare{padding:10px 0;margin:0;font-size:.86rem}
+.power-check summary,#motor-compare summary{color:#2557b6;line-height:1.5}
+.power-check a{color:#245ec0}
+#motor-results button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;gap:6px;padding:12px 0;border-top:1px solid #e2e9f2;font-size:.86rem}
+#motor-results button b{text-align:right}
+#motor-results button small{display:block;font-size:.76rem;line-height:1.5;font-weight:400;margin-top:4px}
+#motor-results button:hover{background:#f4f8ff}
+#motor-results button:disabled{opacity:.55}
+@media(max-width:360px){.span-options{gap:8px}.span-options label,.planner .fit-toggle,.span-options .textblue{font-size:.74rem}}
+.planner details.power-check,.planner details#motor-compare{border:1px solid #dbe4f1;border-radius:12px;padding:11px 12px;margin:8px 0}
+#motor-results button b{flex-shrink:0;white-space:nowrap}
+#motor-results button span{min-width:0}
+.power-check .key-val strong{max-width:58%}

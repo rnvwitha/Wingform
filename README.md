@@ -10,10 +10,10 @@ Open **Releases** on this repository and choose the file for your device.
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
-| Windows | `Wingform-1.4.exe` | x64 Windows 10 or 11 with Microsoft Edge WebView2 |
-| Android | `Wingform-1.4.apk` | Android 8.0 or later with Android System WebView |
+| Windows | `Wingform-1.5.exe` | x64 Windows 10 or 11 with Microsoft Edge WebView2 |
+| Android | `Wingform-1.5.apk` | Android 8.0 or later with Android System WebView |
 
-Version 1.4 adds an on-device build recommender on both platforms. The Windows executable is unsigned. Verify the files against the release's `SHA256SUMS.txt` before installing.
+Version 1.5 shows an estimate immediately and keeps the design visible if price checks fail. The Windows executable is unsigned. Verify the files against the release's `SHA256SUMS.txt` before installing.
 
 ## Try a design
 
@@ -31,14 +31,16 @@ The example uses a rectangular wing, air density of 1.225 kg/m³ and an assumed 
 
 ## Plan a build in rupees
 
-1. Open **Budget** and enter the amount available, your maximum span and the payload.
+1. Open **Budget** and enter the amount available. Leave **Max wingspan** blank, enter a ceiling or choose **Exact span**. Use **Use analyzer wing** to match an existing layout.
 2. Mark equipment you already have. Allow for delivery, taxes and a reserve.
 3. Compare **AI match**, **Closest cost** and **Spend less** when available. Review dimensions, materials, motor, battery, ESC, radio and servos. If nothing fits, the planner shows the shortfall and disables loading.
 4. Transfer the design to **Analyzer** to inspect its geometry and warnings. Save it locally or print a report.
 
+Open **Power checks** for electrical margins and **Compare motor options** for alternatives. Under **Motor, payload & shipping**, enable **Only motors with published test data** to exclude provisional pairings. See [motor sources, screening assumptions and limits](docs/COMPATIBILITY.md).
+
 Open **Why this build** and choose **Prefer builds like this** to teach the local model. **Reset preferences** restores the original weights. See [How the ranking works](docs/RECOMMENDER.md).
 
-For individual Depron sheets, open **All prices → Edit prices** and enter your quote for a single 1,000 × 500 × 5 mm sheet. The planner compares the required number of sheets against the five-sheet pack. Offline mode includes an editable per-sheet estimate.
+For individual Depron sheets, open **All prices → Edit prices** and enter your quote for a single 1,000 × 500 × 5 mm sheet. The planner compares the required number of sheets against the five-sheet pack. When a full pack puts a build over budget, the planner can also show a local per-sheet estimate. Verify the price and availability before buying.
 
 The native apps check selected Indian retailers for matching in-stock items priced in INR. Quotes expire after 30 minutes. Store layouts, availability and final checkout prices can change. You can enter a local quote or select **Use offline estimates**. Some supplies use editable allowances.
 

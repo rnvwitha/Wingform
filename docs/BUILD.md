@@ -12,7 +12,7 @@ The bundler generates `win/index.html` and `mobile/assets/index.html`. Edit the 
 
 ## Windows x64
 
-Put Zig 0.13.0 on your PATH and install curl, unzip and sha256sum. Run `bash win/build.sh`. The script downloads Microsoft.Web.WebView2 1.0.2903.40 from NuGet, checks its SHA-256 digest, then compiles the program and embeds the loader and interface. The output is `releases/Wingform-1.4.exe`.
+Put Zig 0.13.0 on your PATH and install curl, unzip and sha256sum. Run `bash win/build.sh`. The script downloads Microsoft.Web.WebView2 1.0.2903.40 from NuGet, checks its SHA-256 digest, then compiles the program and embeds the loader and interface. The output is `releases/Wingform-1.5.exe`.
 
 ## Android
 

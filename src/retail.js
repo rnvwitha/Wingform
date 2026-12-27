@@ -212,10 +212,17 @@ export async function checkStores(progress=()=>{}){
  if(feed.busy)return;
  feed.busy=true;feed.done=0;feed.failed.clear();progress();
  const tasks=[...new Set(ids.map(k=>sources[k].index))];
+ // Bound a full refresh on slow connections.
+ const deadline=Date.now()+30000;
  async function worker(){
   while(tasks.length){
    const index=tasks.shift(),group=ids.filter(k=>sources[k].index===index);
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+   const remaining=deadline-Date.now();
+   if(remaining<=0){
+    for(const k of group)feed.failed.add(k);
+    feed.done++;continue
+   }
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),Math.min(remaining,12000));
    let body='';
    try{
     const reply=await fetch(new URL('price/'+index,document.baseURI).href,{credentials:'omit',cache:'no-store',signal:controller.signal,redirect:'error'});

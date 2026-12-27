@@ -90,7 +90,7 @@ void alternative(){
     closing=true;
     if(MessageBoxW(frame,L"Wingform could not start Microsoft Edge WebView2. Open the offline calculator in your default browser instead?\n\nThe browser will use separate local storage for saved designs.",L"Wingform",MB_ICONINFORMATION|MB_YESNO)==IDYES){
         wchar_t path[512];
-        StringCchPrintfW(path,ARRAYSIZE(path),L"%ls\\Wingform-1.4.html",appdir);
+        StringCchPrintfW(path,ARRAYSIZE(path),L"%ls\\Wingform-1.5.html",appdir);
         HANDLE h=installResource(path,page);
         bool ok=(h!=INVALID_HANDLE_VALUE);
         if(ok) {
@@ -176,7 +176,7 @@ public:
         event->put_Handled(TRUE);
         LPWSTR uri=nullptr;BOOL user=FALSE;
         event->get_IsUserInitiated(&user);event->get_Uri(&uri);
-        const wchar_t* allowed[]={L"https://aeromodellingtutor.in/",L"https://stemvolt.in/",L"https://rees52.com/",L"https://www1.grc.nasa.gov/",L"https://mar-c.org/",L"https://indianrobostore.com/",L"https://www.flyrobo.in/",L"https://robokits.co.in/",L"https://robu.in/",L"https://fioparts.com/",L"https://www.hobbywing.com/",L"https://tanishrc.in/",L"https://www.vortex-rc.com/",L"https://www.uavmarketplace.in/",L"https://www.flitetest.com/",L"https://www.theampeer.org/"};
+        const wchar_t* allowed[]={L"https://en.rcsunnysky.com/",L"https://aeromodellingtutor.in/",L"https://stemvolt.in/",L"https://rees52.com/",L"https://www1.grc.nasa.gov/",L"https://mar-c.org/",L"https://indianrobostore.com/",L"https://www.flyrobo.in/",L"https://robokits.co.in/",L"https://robu.in/",L"https://fioparts.com/",L"https://www.hobbywing.com/",L"https://tanishrc.in/",L"https://www.vortex-rc.com/",L"https://www.uavmarketplace.in/",L"https://www.flitetest.com/",L"https://www.theampeer.org/"};
         if(user&&uri)for(auto prefix:allowed)if(wcsncmp(uri,prefix,wcslen(prefix))==0){
             ShellExecuteW(frame,L"open",uri,nullptr,nullptr,SW_SHOWNORMAL);
             break;

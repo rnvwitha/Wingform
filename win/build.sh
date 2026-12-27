@@ -15,4 +15,4 @@ zig cc -target x86_64-windows-gnu -Os -DNOMINMAX -DUNICODE -D_UNICODE \
   -Iwin -Iwork/webview2/build/native/include -fms-extensions -fno-exceptions \
   -fno-rtti -std=c++17 -fstack-protector-strong win/Wingform.cpp work/Wingform.res \
   -lwinhttp -luser32 -lshell32 -lole32 -loleaut32 -lshlwapi -ladvapi32 -lversion -lgdi32 \
-  -Wl,--subsystem,windows -s -o releases/Wingform-1.4.exe
+  -Wl,--subsystem,windows -s -o releases/Wingform-1.5.exe

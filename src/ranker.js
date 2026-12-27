@@ -46,9 +46,11 @@ export function rank(records,budget,weights=preferences()){
  const count=records.length;
  if(!count)return [];
  const closest=records[count-1];
- const best=records.reduce((a,b)=>a.score>=b.score?a:b);
+ const measured=records.filter(x=>x.kit.spec.gf);
+ const eligible=measured.length?measured:records;
+ const best=eligible.reduce((a,b)=>a.score>=b.score?a:b);
  // Never trade more than six trainer-score points for a closer price.
- const pool=records.filter(x=>x.score>=best.score-6);
+ const pool=eligible.filter(x=>x.score>=best.score-6);
  const features=x=>[
   clamp(1-(budget-x.total)/Math.max(1,budget*.08)),
   clamp(1-(best.score-x.score)/6),

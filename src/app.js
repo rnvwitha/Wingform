@@ -1,6 +1,8 @@
+import {motors,batteries,escSpec,electrical,controlsNeeded,servos} from './power.js';
+import {planBudget,estimatesUsed,ownershipExamples} from './planner.js';
 import {learnChoice,resetPreferences} from './ranker.js';
 import {sources as offers,feed,storeName,fresh,resolved,needsCheck,checkStores} from './retail.js';
-import {stock,config,inputMoney,catalog,optimize,suggestions,historyQuote,snapshot,airframe,sizePlan,references} from './budget.js';
+import {stock,config,inputMoney,catalog,historyQuote,snapshot,airframe,sizePlan,references} from './budget.js';
 let budgetDraft=null;
 import {viewer} from './model.js';
 import {calculate,initial,fields,assess,fromParts} from './flight.js';
@@ -312,7 +314,7 @@ const money=n=>'₹'+n.toLocaleString('en-IN');
 const draftKey='wingform-planner-v1';
 function readDraft(){
  if(budgetDraft)return config(budgetDraft);
- try{return config(JSON.parse(localStorage.getItem(draftKey)))}catch{return config()}
+ try{const draft=JSON.parse(localStorage.getItem(draftKey));return config(draft)}catch{return config()}
 }
 function storeDraft(opt){
  budgetDraft=config(opt);
@@ -326,7 +328,7 @@ function cutList(q){
  row('Nose to wing leading edge',dim(f.le))+
  '<h3>Tail and controls</h3>'+row('Stabilizer span × chord',dims(f.hs,f.hc))+row('Fin height × root chord',dims(f.finH,f.finC))+
  row('Fin tip chord',dim(f.finC/2))+row('Each aileron',dims(.35*f.span,.22*f.chord))+row('Elevator chord',dim(.28*f.hc))+row('Rudder chord at base',dim(.3*f.finC))+
- '<h3>Balance and weight</h3>'+row('Starting CG behind leading edge',dim(f.target))+row('Starting CG from nose',dim(f.le+f.target))+(p.payload?row('Included payload',weight(p.payload)):'')+row('Estimated loaded weight',weight(f.mass))+row('Wing loading at target',load(f.loading))+
+ '<h3>Balance and weight</h3>'+row('Starting CG behind leading edge',nice(f.target,'dim',imperial?3:2))+row('Starting CG from nose',nice(f.le+f.target,'dim',imperial?3:2))+(p.payload?row('Included payload',weight(p.payload)):'')+row('Estimated loaded weight',weight(f.mass))+row('Wing loading at target',load(f.loading))+
  '<p class="hint build-caution">These are starting dimensions for a rectangular high-wing trainer. The 25% chord mark is a reference. Weigh and balance the actual plane with the battery and payload installed.</p>'
 }
 function buildSheet(){
@@ -334,20 +336,20 @@ function buildSheet(){
  if(!q)return "<p>This build has no matching estimate.</p>";
  return '<h2>Build budget · '+q.plan.name+'</h2><p class="hint">Original estimate when applied. Later design changes may require different parts. All prices in INR.</p>'+
  '<p class="hint">'+ledger(q,state.build.rates)+'</p>'+row('Budget',money(opt.budget))+row('Parts to buy',money(q.subtotal))+row(opt.reserve+'% reserve',money(q.buffer))+row('Shipping and extra tax',money(q.extras))+row('Estimated total',money(q.total))+row('Remaining',money(q.remaining))+
- q.groups.map(g=>'<h3>'+g.name+' · '+money(g.cost)+'</h3>'+g.lines.map(r=>row(r.qty+' × '+(r.ownedKey==='radioSet'&&r.owned?'Compatible radio and receiver':r.title)+(r.owned?'':Number.isFinite(state.build.rates?.[r.id])&&offers[r.id]?' · '+storeName(r.id)+' · '+clock(state.build.rates[r.id]):state.build.rates?.[r.id]==='manual'?' · Your price':' · Estimate'),r.owned?'Owned':(r.have?r.have+' owned · ':'')+money(r.amount))).join('')).join('')+
- '<h3>Original dimensions</h3>'+cutList(q)
+ q.groups.map(g=>'<h3>'+g.name+' · '+money(g.cost)+'</h3>'+g.lines.map(r=>row(r.qty+' × '+(r.ownedKey==='radioSet'&&r.owned?'Compatible radio and receiver':r.title)+(r.owned?'':Number.isFinite(state.build.rates?.[r.id])&&offers[r.id]?' · '+storeName(r.id)+' · '+clock(state.build.rates[r.id]):state.build.rates?.[r.id]==='manual'?' · Your price':state.build.rates?.[r.id]==='alternate'?' · Estimate, alternate supplier needed':' · Estimate'),r.owned?'Owned':(r.have?r.have+' owned · ':'')+money(r.amount))).join('')).join('')+
+ '<h3>Original dimensions</h3>'+cutList(q)+(q.plan.loom?powerPanel(q,true):'')
 }
 const costNotes=()=>`<div class="callout"><strong>Check before ordering</strong><br>Confirm the exact motor’s prop chart on 3S, current limits, BEC capacity for all servos, plug types and battery fit. Check spar strength and mounting with an experienced builder. A cost match cannot verify flight performance.</div>
  <details><summary>Price assumptions and references</summary>
  <p>Store prices use INR listings rounded up to whole rupees. Local supplies and offline prices are planning estimates. Some listings exclude tax. Confirm local stock, taxes and delivery. The reserve is rounded up to the next rupee. Workshop tools and setup computers are excluded.</p>
- <p>A radio set means a compatible transmitter and receiver. Transmitter batteries are counted separately. An owned line credits the units you marked. If the design changes, any additional units are costed separately. Single Depron sheets use your own quote online or an editable estimate offline. Check that your supplier sells individual sheets. Tape and pushrod stock use length allowances. Check the minimum purchase size with your supplier.</p>
- <p>Reference pages open online. Online recommendations exclude unchecked products. Offline mode uses estimates without stock checks.</p>
+ <p>A radio set means a compatible transmitter and receiver. Transmitter batteries are counted separately. An owned line credits the units you marked. If the design changes, any additional units are costed separately. Single Depron sheets use your local quote or an editable estimate. Check that your supplier sells individual sheets. Tape and pushrod stock use length allowances. Check the minimum purchase size with your supplier.</p>
+ <p>Reference pages open online. The planner prefers checked products and fills gaps with labelled estimates when needed. Offline mode uses estimates without stock checks.</p>
  ${references.map(([name,url])=>`<p><a href="${url}" target="_blank" rel="noopener">${name}</a></p>`).join('')}</details>`;
 function priceEditor(opt,q,back,offline,focusSheet=false){
  const groups=catalog.map(([name,ids])=>({name,lines:ids.map(id=>({id,title:stock[id][0],price:opt.prices[id]??''}))}));
  const list=groups.flatMap(g=>g.lines);const baselines=resolved({...opt,prices:{}},offline);
  modal('Edit unit prices',`<p class="hint">Enter a local quote only to override a store or estimate. Clear the field to resume automatic pricing. A quote confirms you can source that part. Use whole rupees per item or pack.</p>
- ${groups.map(g=>`<h3>${g.name}</h3>${g.lines.map(r=>`<div class="editline"><label for="cost-${r.id}">${escape(r.title)}<small>${!offline&&offers[r.id]?fresh(r.id)&&feed.items[r.id].status==='ok'?storeName(r.id)+' '+money(feed.items[r.id].price):'No current store price':r.id==='board'&&!offline?'Enter a local quote per sheet':'Estimate '+money(baselines.prices[r.id]??stock[r.id][1])}</small></label><input class="textinput" type="text" inputmode="numeric" id="cost-${r.id}" autocomplete="off" placeholder="Auto" value="${r.price}"></div>`).join('')}`).join('')}
+ ${groups.map(g=>`<h3>${g.name}</h3>${g.lines.map(r=>`<div class="editline"><label for="cost-${r.id}">${escape(r.title)}<small>${!offline&&offers[r.id]?fresh(r.id)&&feed.items[r.id].status==='ok'?storeName(r.id)+' '+money(feed.items[r.id].price):'No current store price':r.id==='board'&&!offline?'Local estimate '+money(stock.board[1])+' per sheet':'Estimate '+money(baselines.prices[r.id]??stock[r.id][1])}</small></label><input class="textinput" type="text" inputmode="numeric" id="cost-${r.id}" autocomplete="off" placeholder="Auto" value="${r.price}"></div>`).join('')}`).join('')}
  <button class="textblue build-caution" id="base-prices">Clear all local quotes</button>`,
  '<button id="prices-back" class="secondary">Back</button>'+ok('Save prices'),true);
  if(focusSheet){$('cost-board').focus();$('cost-board').scrollIntoView({block:'center'})}
@@ -395,6 +397,33 @@ function drawing(f,p){
 }
 const sheetName=p=>p.skin==='epp'?'EPP':'Depron';
 const sparName=p=>p.spar==='tube'?'carbon tube':p.spar==='pineKit'?'5 mm pine':'10 mm pine';
+function powerPanel(q,expanded=false){
+ const p=q.plan,m=motors[p.motor],b=batteries[p.pack],e=escSpec[p.esc],a=electrical(p);
+ if(!a)return '';
+ const rated=m.limit?m.limit+' A'+(m.seconds?' · '+m.seconds+' s max':''):'Check exact winding';
+ const torque=controlsNeeded(sizePlan(q),p.mass,p.count);
+ const status=m.gf?'Published test point':'Thrust & current unverified';
+ return `<details class="power-check" ${expanded?'open':''}><summary>Power checks · ${status}</summary>
+ <h3>${stock[p.motor][0]}</h3>
+ ${row('Prop and pack',stock[p.prop][0]+' · 3S')}
+ ${m.gf?row('Published at '+m.v+' V',force(m.gf)+' · '+m.amps+' A'):'<p>Supplier pairing only. The '+a.amps+' A allowance is an assumption. Thrust and actual current are unknown.</p>'}
+ ${row('Motor rating',rated)}
+ ${row('Estimated weight / model ceiling',weight(p.mass)+' / '+weight(Math.floor(a.massCap)))}
+ ${row('Target measured thrust', '≥ '+force(Math.ceil(.65*p.mass)))}
+ ${row('ESC required / rated',number(a.escNeed,2)+' A / '+e.a+' A')}
+ ${row('Pack rating / wiring allowance',number(a.batteryA,2)+' A / '+a.loomA+' A')}
+ ${row('5 V BEC demand / rated',number(a.becNeed,2)+' A / '+e.bec+' A')}
+ ${row('Hinge load / design allowance',number(torque,2)+' / '+number(servos[p.servo].torque*.6,2)+' kgf·cm')}
+ ${row('Receiver', '4 PWM channels · 5 V')}
+ ${row('Ailerons',p.count===4?'2 servos + Y-lead':'1 central servo')}
+ ${row('Main / balance plugs',b.plug+' / 4-pin JST-XH')}
+ ${row('Pack envelope assumed',b.size.map(dim).join(' × '))}
+ ${row('Charger requirement','3S LiPo · '+b.charge+' A')}
+ <p>${m.amps>m.limit*.9?'<b>Near the motor rating. Check current on a fully charged pack before accepting this combination.</b> ':''}Allowances include 25% for input current and 15% for estimated receiver and servo demand. Check BEC cooling, full servo load, radio protocol, binding and failsafe. Confirm plugs, polarity, charger rating and actual pack dimensions, including leads.</p>
+ <p>${m.gf?'The published point applies only to the listed test setup. Actual load can rise on a fully charged pack. ':''}Confirm the prop series, RPM limit, shaft, ground clearance and mount. Verify current and thrust with an experienced builder before flight. ${m.rpmLimit?'This screen assumes a prop limit of '+number(Math.floor(m.rpmLimit))+' rpm. Check the blade markings.':''}</p>
+ <a href="${m.url}" target="_blank" rel="noopener">${m.gf?'Motor test data':'Supplier specifications'} ↗</a>
+ </details>`
+}
 function matchPanel(choices,q,o){
  const p=q.plan,over=q.remaining<0,top=choices[0],other=q===top?choices[choices.length-1]:top;
  const compare=()=>{
@@ -422,8 +451,8 @@ function matchPanel(choices,q,o){
   overview(q,over,header)+
   '<div class="kit">'+line(0,'Electronics',stock[p.motor][0]+' · '+stock[p.esc][0]+' · '+stock[p.pack][0]+' · '+p.count+' × '+(p.servo==='metal'?'MG90S':'SG90')+' · '+stock[p.prop][0])+
   line(1,'Materials',p.sheets+' sheets of 5 mm '+sheetName(p)+' · '+sparName(p)+' reinforcement'+(p.brace?' · plywood joint':''))+
-  line(2,'Radio &amp; charging',radio+' · '+(q.groups[2].lines[2].owned?'Your charger':stock.charge[0]))+'</div>'+
-  (over?'':compare())+
+  line(2,'Radio &amp; charging',radio+' · '+(q.groups[2].lines[2].owned?'Your charger':stock[p.charger||'charge'][0]))+'</div>'+
+  powerPanel(q)+(over?'':compare())+
   (q===top&&!over&&q.remaining>o.budget*.08?'<p class="hint">This match leaves room for incidental costs. Spending the full budget may mean a weaker match for your preferences.</p>':'')+
   (over&&!o.prices.board&&p.skin==='foam5'?'<button id="sheet-price" class="textblue">Have a local price per Depron sheet?</button>':'')
 }
@@ -435,7 +464,7 @@ function overview(q,over,header){
  <div><div class="eyebrow ${over?'short':''}">${header}</div>
  <h3>${dim(f.span)} span</h3>
  <div class="planfacts"><span>Chord <b>${dim(f.chord)}</b></span><span>Body <b>${dim(f.length)}</b></span></div>
- <div class="balancespot">CG ${dim(f.target)} behind leading edge</div></div></div>
+ <div class="balancespot">Initial CG ${nice(f.target,'dim',imperial?3:2)} behind leading edge</div></div></div>
 `
 }
 function learningInfo(q,choices){
@@ -446,17 +475,17 @@ function learningInfo(q,choices){
 function whyBuild(q,o){
  const p=q.plan,f=sizePlan(q);
  return `<h3>How this design was chosen</h3>
- <p>The search compares rectangular wings from ${dim(760)} to ${dim(o.limit)} in ${dim(10)} span steps and ${dim(5)} chord steps, with different power systems, controls, materials and radios.</p>
+ <p>${o.shape?'Using your analyzer span, chord and body length. Tail, wing position and equipment are recalculated.':o.exact?'The span is fixed at '+dim(o.limit)+'.':'The search checks 10 mm span steps'+(o.limit?' and your maximum of '+dim(o.limit):'')+'.'} The planner checks proportions, tail volume, loading, battery space and control loads before ranking. Each half-wing needs a continuous spar. Current stock is 1 m per panel.</p>
  <p>${q.remaining<0?'The cheapest workable estimate is shown because your budget is below the minimum.':'AI match balances closeness to budget with the trainer score, wing loading, servos and reinforcement. Closest cost uses the highest available total under your limit, including an exact match. Spend less looks for a cheaper build with a strong trainer score. Identical results appear once.'}</p>
  ${row('Aspect ratio',number(f.ar,2))}${row('Wing loading',load(f.loading))}${row('Estimated stall speed',speed(f.stall))}
  <h3>Weight estimate</h3>
- ${row('Foam, spar and hardware',weight(p.structure))}${row('Power system, controls and wiring',weight(p.base))+row('Battery included above',weight(({pack1:196,pack2:268,bonka:179,pack15:125})[p.pack]))}${row('Landing gear',weight(p.gear==='gear'?76:49))}${row('Extra payload',weight(p.payload))}${row('Loaded weight, rounded up',weight(p.mass))}
+ ${row('Foam, spar and hardware',weight(p.structure))}${row('Power system, controls and wiring',weight(p.base))+row('Battery included above',weight(batteries[p.pack].g))}${row('Landing gear',weight(p.gear==='gear'?76:49))}${row('Extra payload',weight(p.payload))}${o.shape?.mass?row('Analyzer mass before extra payload',weight(o.shape.mass)):''}${row('Loaded weight, rounded up',weight(p.mass))}
  <p>Foam use is about ${number(p.foam,2)} m² before a 22% cutting allowance. This needs about ${p.sheets} sheets. Check the cutting layout before buying. Mass assumes 150 g/m² for EPP or 180 g/m² for Depron.</p>
  <h3>What if the weight changes?</h3>
  <p>At 10% above the estimate, wing loading rises to ${load(f.loading*1.1)} and estimated stall speed to ${speed(f.stall*Math.sqrt(1.1))}. This is a sensitivity check. Verify your finished weight, battery fit and actual CG.</p>
  <h3>Equipment assumptions</h3>
  <p>${p.count===3?'One central servo drives both ailerons.':'Two servos operate the ailerons via a Y-lead.'} The other two operate the rudder and elevator. ${p.spar==='tube'?'Carbon supports the wing.':'The pine spar allowance uses one-metre stock.'} ${p.brace?'Plan for a braced joint between the two wing panels.':''}</p>
- <p>Battery weights use supplier estimates. Actual pack mass, balance, blade RPM limits and power draw need checking. This is not a motor test. The search uses a planning ceiling of ${weight(p.motor==='fast'?670:1000)} for this motor and prop pair. This is a sizing assumption. Check for at least ${force(.5*f.mass)} of measured static thrust for the trainer screen and verify electrical limits.</p>
+ <p>Electronics are screened as a set. The motor score considers power per loaded mass and prop diameter relative to span. AI match prioritizes a documented prop test when one fits your constraints and budget. Other options may have less evidence. Open Power checks to see the margins and missing measurements.</p>
  <p>Extra money may leave the design unchanged because parts come in discrete sizes. The results only cover this parts library and its assumptions. The app cannot verify flight or structural safety.</p>`
 }
 const clock=ms=>new Date(ms).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -466,6 +495,9 @@ function shopLink(id){
 }
 function proof(id,rates){
  const v=rates?.[id];
+ if(v==='alternate')return '<span class="estimated">Estimate · sold out at listed shop, find another supplier</span>';
+ if(v==='unverified')return '<span class="estimated">Estimate · price and stock unverified</span>';
+ if(v==='local')return '<span class="estimated">Estimate · check local single-sheet price</span>';
  if(Number.isFinite(v)&&offers[id])return `<span class="quoted">${shopLink(id)} · ${clock(v)}</span>`;
  return v==='manual'?'<span class="quoted">Your price</span>':'<span class="estimated">Estimate · edit locally</span>'
 }
@@ -485,8 +517,8 @@ function catalogView(opt,offline){
  const base=resolved({...opt,prices:{}},offline);
  return catalog.map(([group,keys])=>`<h3>${group}</h3>`+keys.map(k=>{
   const item=feed.items[k],current=fresh(k),manual=opt.prices[k];
-  const status=k==='board'&&!offline&&!manual?'Quote required':!offers[k]?'Local supply':offline?'Offline':!current?(feed.failed.has(k)?'Check failed':'Not checked'):item.status==='out'?'Unavailable':'In stock';
-  return `<div class="rate-row"><div><b>${escape(stock[k][0])}</b><small>${shopLink(k)} ${offers[k]?'· ':''}${status}${item&&!offline?' · '+clock(item.at):''}</small></div><div>${manual?money(manual):k==='board'&&!offline?'—':offline||!offers[k]?money(base.prices[k]??stock[k][1]):current&&item.status==='ok'?money(item.price):'—'}<small>${manual?'Your price':k==='board'&&!offline?'Excluded':offline||!offers[k]?'Estimate':current&&item.status==='ok'?'Store':'Excluded'}</small></div></div>`
+  const status=k==='board'&&!offline&&!manual?'Check local price':!offers[k]?'Local supply':offline?'Offline':!current?(feed.failed.has(k)?'Check failed':'Not checked'):item.status==='out'?'Unavailable':'In stock';
+  return `<div class="rate-row"><div><b>${escape(stock[k][0])}</b><small>${shopLink(k)} ${offers[k]?'· ':''}${status}${item&&!offline?' · '+clock(item.at):''}</small></div><div>${manual?money(manual):k==='board'&&!offline?money(stock.board[1]):offline||!offers[k]?money(base.prices[k]??stock[k][1]):current&&item.status==='ok'?money(item.price):item?.status==='out'?'—':money(resolved(opt,true).prices[k]??stock[k][1])}<small>${manual?'Your price':k==='board'&&!offline?'Local estimate':offline||!offers[k]?'Estimate':current&&item.status==='ok'?'Store':item?.status==='out'?'Excluded':'Estimate'}</small></div></div>`
  }).join('')).join('')
 }
 let redrawMarkets=null;
@@ -499,7 +531,26 @@ function marketInfo(offline){
  const stamp=valid.length?clock(Math.min(...valid.map(k=>feed.items[k].at))):'';
  const left=ids.length-valid.length-outs.length;
  return offline?'Using estimated costs and your own quotes':feed.busy?'Checking retailers… '+feed.done+' / '+feed.total:valid.length?
- valid.length+' prices · '+stamp+(outs.length?' · '+outs.length+' unavailable':'')+(left?' · '+left+' unchecked':''):'No current store prices'
+ valid.length+' prices · '+stamp+(outs.length?' · '+outs.length+' unavailable':'')+(left?' · '+left+' unchecked':''):'Stores unavailable · using estimates'
+}
+function priceNote(q,priced,mode){
+ const {estimated,checked,absent,local}=estimatesUsed(q,priced.rates);
+ const notes=[];
+ if(!offers[q.plan.motor]&&!q.groups[0].lines[0].owned&&!priced.rates[q.plan.motor])notes.push('Motor price is a local estimate. Enter a supplier quote under Edit prices.');
+ if(mode==='preview')notes.push('Preview using estimates while stores respond. Prices and parts may change.');
+ if(absent.length)notes.push('Find another supplier for '+absent.map(x=>escape(x.title)).join(', ')+'. The listed shop has no stock. These costs are estimates.');
+ if(estimated.length)notes.push(checked.length?
+  'Using '+checked.length+' store prices and estimates for '+estimated.length+' unchecked '+(estimated.length===1?'item':'items')+'.':
+  'Store prices could not be verified. This plan uses estimates and any prices you entered.');
+ if(local)notes.push('Individual Depron sheets are estimated at '+money(priced.prices.board)+' each. Confirm the local price.');
+ return notes.length?'<div class="price-note" role="status">'+notes.join(' ')+'</div>':'';
+}
+function ifOwned(q,priced){
+ const items=ownershipExamples(q,priced);
+ if(!items.length)return '';
+ return '<div class="reuse"><b>If you already have compatible equipment</b>'+
+  items.map(x=>'<div><span>'+x.name+'</span><strong>'+money(x.total)+' total</strong></div>').join('')+
+  '<small>Each row shows one change to this build. Tick what you have above to recalculate.</small></div>'
 }
 function openBudget(){
  const opt=readDraft();let tab=0,offline=location.protocol==='file:';
@@ -507,22 +558,27 @@ function openBudget(){
   modal('Budget planner',`<div class="budget-fields">
   <div><label for="limit">Build budget (INR)</label><div class="cash"><span>₹</span><input id="limit" inputmode="numeric" type="text" autocomplete="off" value="${opt.budget}"></div></div>
   <div><label for="reserve">Reserve</label><select id="reserve" class="textinput">${[0,5,10,15,20].map(n=>`<option value="${n}" ${opt.reserve===n?'selected':''}>${n}%</option>`).join('')}</select></div></div>
+  <div class="span-options">
+   <div><label for="maxwing">Max wingspan (mm)</label><input id="maxwing" class="textinput" type="text" inputmode="numeric" placeholder="No limit" value="${opt.limit??''}"></div>
+   <div><label class="fit-toggle"><input type="checkbox" id="exact-span" ${opt.exact?'checked':''}>Exact span</label>
+   <button type="button" id="copy-wing" class="textblue">Use analyzer wing</button></div>
+  </div>
+  <p id="span-note" class="hint"></p>
   <div class="market"><div><b id="price-status"></b><small id="feed-caption"></small></div><button class="secondary" id="refresh-rates">${icon('RotateCcw')} Refresh</button></div>
   <div class="cash-options"><button class="textblue" id="sources">All prices</button><button class="textblue" id="mode"></button></div>
   <div class="quickpick"><label><input type="checkbox" data-own="radioSet">I have a radio + receiver</label><label><input type="checkbox" data-own="charge">I have a charger</label></div>
-  <details id="constraints" ${opt.limit!==1350||opt.payload||opt.extras?'open':''}><summary>Shipping, tax, wingspan &amp; payload</summary>
-   <div class="limits">
-    <div><label for="maxwing">Max span (mm)</label><input id="maxwing" class="textinput" type="text" inputmode="numeric" value="${opt.limit}"></div>
-    <div><label for="extra">Payload (g)</label><input id="extra" class="textinput" type="text" inputmode="numeric" value="${opt.payload}"></div>
-   </div>
-   <p class="hint">900–1,350 mm · 0–450 g · Payload cost excluded</p>
+  <details id="constraints" ${opt.payload||opt.extras||opt.motor||opt.benchOnly?'open':''}><summary>Motor, payload &amp; shipping</summary>
+   <label for="motor-pick">Motor preference</label>
+   <select id="motor-pick" class="textinput"><option value="">Automatic · match the build</option>${Object.entries(motors).map(([id,m])=>`<option value="${id}" ${opt.motor===id?'selected':''}>${stock[id][0]}${m.gf?'':' · verify'}</option>`).join('')}</select>
+   <label class="fit-toggle"><input type="checkbox" id="bench-only" ${opt.benchOnly?'checked':''}>Only motors with published test data</label>
+   <label for="extra">Added payload (0–450 g, cost excluded)</label><input id="extra" class="textinput" type="text" inputmode="numeric" value="${opt.payload}">
    <label for="delivery">Shipping and any extra GST (₹)</label><input id="delivery" class="textinput" type="text" inputmode="numeric" value="${opt.extras}">
   </details>
   <div id="recommend"></div>`,'<div id="cash-left" aria-live="polite"></div>'+ok('Use in analyzer','use-build'),true);
   dialog.classList.add('planner');
   const panel=$('price-status');
   const renderInfo=()=>{
-   panel.textContent=offline?'Offline estimates':feed.busy?'Checking prices':Object.keys(offers).some(k=>fresh(k))?'Store price check':'Prices unavailable';
+   panel.textContent=offline?'Offline estimates':feed.busy?'Checking prices':Object.keys(offers).some(k=>fresh(k)&&feed.items[k].status==='ok')?'Store price check':'Estimated prices';
    $('feed-caption').textContent=marketInfo(offline);
    $('mode').textContent=offline?'Use online prices':'Use offline estimates';
    $('refresh-rates').disabled=feed.busy||location.protocol==='file:';
@@ -538,13 +594,30 @@ function openBudget(){
   $('mode').onclick=()=>{offline=!offline;renderInfo();if(!offline&&needsCheck())runCheck();else draw()};
   $('sources').onclick=()=>{
    modal('Price sources',`<p class="hint">Each check requests the listed product pages from your device. It sends no design or budget details. In-stock INR quotes are valid here for 30 minutes. Shipping and any extra GST must be entered separately.</p>
-   <p class="hint">A missing or sold-out product is excluded from online designs unless you own it or enter a supplier price. Local supplies use separate estimates. Store links open in your browser.</p>${catalogView(opt,offline)}`,
+   <p class="hint">If a store does not respond, the planner can fill the gap with an estimate. Sold-out listings are excluded. A plan needing another supplier is labelled separately. Local quotes override the listed prices. Store links open in your browser.</p>${catalogView(opt,offline)}`,
    '<button class="secondary" id="editall">Edit prices</button>'+ok('Back'),true);
    $('editall').onclick=()=>priceEditor(opt,null,open,offline);$('accept').onclick=open
   };
   for(const id of ['limit','maxwing','extra','delivery']){
    $(id).onfocus=e=>e.target.select();$(id).oninput=draw
   }
+  $('maxwing').oninput=()=>{opt.shape=null;draw()};
+  $('exact-span').onchange=()=>{opt.shape=null;draw()};
+  $('copy-wing').onclick=()=>{
+   if(opt.shape){opt.shape=null;$('exact-span').checked=false;$('maxwing').value=''}
+   else{
+    $('maxwing').value=String(d.span);$('exact-span').checked=true;
+    opt.shape={length:d.length,chord:d.chord,mass:state.sampleMass&&!state.parts?0:d.mass}
+   }
+   draw()
+  };
+  $('motor-pick').onchange=()=>{opt.motor=$('motor-pick').value;draw()};
+  const syncMotor=()=>{
+   opt.benchOnly=$('bench-only').checked;
+   for(const el of $('motor-pick').options)el.disabled=!!(el.value&&opt.benchOnly&&!motors[el.value].gf);
+   if(opt.benchOnly&&opt.motor&&!motors[opt.motor].gf)opt.motor=$('motor-pick').value=''
+  };
+  syncMotor();$('bench-only').onchange=()=>{syncMotor();draw()};
   $('reserve').onchange=()=>{opt.reserve=Number($('reserve').value);draw()};
   dialog.querySelectorAll('.quickpick input').forEach(el=>{
    el.checked=!!opt.owned[el.dataset.own];
@@ -556,40 +629,63 @@ function openBudget(){
  function draw(index=0){
   const choice=Number.isInteger(index)?index:0;
   const n=inputMoney($('limit').value),target=$('recommend'),apply=$('use-build');
-  const cap=inputMoney($('maxwing').value,1350),loadText=$('extra').value.trim();
+  const capText=$('maxwing').value.trim(),loadText=$('extra').value.trim();
+  const cap=opt.shape?Number(capText):/^[0-9,]+$/.test(capText)?inputMoney(capText,Number.MAX_SAFE_INTEGER):null;
+  opt.exact=$('exact-span').checked;
+  $('copy-wing').textContent=opt.shape?'Clear analyzer wing':'Use analyzer wing';
+  $('span-note').textContent=opt.shape?'Using '+dim(cap)+' × '+dim(opt.shape.chord)+' wing and '+dim(opt.shape.length)+' body. '+(opt.shape.mass?'Mass before extra payload ≥ '+weight(opt.shape.mass)+'. ':'')+'Tail, wing position and mass are recalculated.':cap>2000?'Your maximum is saved. Available spars cover 1 m per wing panel.':opt.exact?'Only this wingspan will be considered.':'';
+  $('span-note').hidden=!$('span-note').textContent;
   const payload=loadText===''?0:/^[0-9]+$/.test(loadText)?Number(loadText):Infinity;
-  apply.disabled=true;apply.onclick=null;
+  apply.disabled=true;apply.onclick=null;apply.textContent='Use in analyzer';
   function warn(msg){
    $('cash-left').textContent='No estimate';
    target.innerHTML=`<p role="alert" class="short">${msg}</p>`
   }
   if(!n)return warn('Enter a whole amount between ₹1 and ₹99,99,999.');
-  if(!cap||cap<900)return warn('Enter a maximum span from 900 to 1,350 mm.');
+  if(!cap&&(capText||opt.exact))return warn('Enter a positive whole wingspan in mm or turn off Exact span and leave it blank.');
   if(payload>450)return warn('Enter a whole payload from 0 to 450 g.');
   opt.budget=n;opt.limit=cap;opt.payload=payload;
   const extras=$('delivery').value.trim();
   if(!/^[0-9]{0,6}$/.test(extras))return warn('Enter extra charges as whole rupees up to ₹9,99,999.');
   opt.extras=Number(extras);storeDraft(opt);
-  if(!offline&&feed.busy){
-   $('cash-left').textContent='Checking stock';
-   target.innerHTML='<p class="hint checking">Matching exact products and pack sizes. You can edit your budget while prices load.</p>';return
+  const {priced,choices,mode}=planBudget(opt,offline);
+  const q=choices[choice]||choices[0];
+  if(!q){
+   if(opt.exact&&cap>2000)return warn('That exact span needs longer spars or a separately engineered joint. Current stock is 1 m per panel. Turn off Exact span to compare smaller wings.');
+   return warn('No matching trainer in this catalogue. '+(opt.motor?'Try Automatic under Motor, payload &amp; shipping. ':'')+(opt.shape?'Check your wing proportions and loaded mass or clear the analyzer wing. ':opt.exact?'Turn off Exact span or review the payload. ':'Try a larger maximum or reduce payload. ')+'The budget alone cannot fix a physical mismatch.')
   }
-  const priced=resolved(opt,offline),choices=suggestions(priced),q=choices[choice]||choices[0];
-  if(!q&&!offline&&optimize(opt)){
-   warn('No complete design with the current stock and price checks. Use All prices to review missing parts, add local quotes or try offline estimates.');return
-  }
-  if(!q)return warn('No combination in the catalogue meets these span and loaded weight limits. Reduce payload or increase the span limit. Increasing the budget alone won’t resolve this.');
   const p=q.plan,over=q.remaining<0;
   const status=over?money(-q.remaining)+' short':q.remaining===0?'Exact fit':money(q.remaining)+' left';
   $('cash-left').innerHTML=`<b>${money(q.total)}</b><small class="${over?'short':'under'}">${status}</small>`;
   apply.disabled=over;
-  target.innerHTML=`${over?'<p class="short budget-alert">No match within budget. The lowest estimate needs '+money(-q.remaining)+' more. Check equipment you already own or enter a local quote.</p>':''}
+  apply.textContent=over?'Over budget':'Use in analyzer';
+  const note=priceNote(q,priced,mode);
+  target.innerHTML=`${over?'<p class="short budget-alert">Lowest build '+money(q.total)+' · '+money(-q.remaining)+' over budget</p>':''}
    ${matchPanel(choices,q,opt)}
+   <details id="motor-compare"><summary>Compare motor options</summary><div id="motor-results"></div></details>
+   ${note}
+   ${ifOwned(q,priced)}
    <div class="spend" aria-hidden="true">${[...q.groups.map(g=>g.cost),q.buffer+q.extras].map(v=>`<i style="width:${v/Math.max(n,q.total)*100}%"></i>`).join('')}</div>
    <p class="hint">${money(q.subtotal)} in parts + ${money(q.buffer)} reserve${q.extras?" + "+money(q.extras)+" fees":""} · <b class="${over?'short':'under'}">${status}</b></p>
    <p class="hint breakdown">${ledger(q,priced.rates)}<br>${q.extras?'Extra charges included as entered.':'Shipping and extra GST excluded. Add them above.'}</p>
    <div class="tabs">${['Parts & costs','Dimensions','Why this build'].map((s,i)=>`<button data-section="${i}">${s}</button>`).join('')}</div>
    <div id="cost-detail"></div>${costNotes()}`;
+  const comparison=$('motor-compare');
+  comparison.ontoggle=()=>{
+   if(!comparison.open||comparison.dataset.ready||!comparison.isConnected)return;
+   comparison.dataset.ready='1';
+   const list=$('motor-results');
+   list.innerHTML='<p class="hint">Best build for each motor using your constraints. Span and parts can change. Select a row to use it. Totals can include estimates.</p>'+
+    Object.entries(motors).filter(([,m])=>!opt.benchOnly||m.gf).map(([id,m])=>{
+     const pick=planBudget({...opt,motor:id},offline).choices[0];
+     const hint=pick?dim(pick.plan.span)+' · '+weight(pick.plan.mass)+' · '+stock[m.prop][0]+' · '+(m.gf?'Test data':'Verify thrust'):'No fit with these constraints';
+     return `<button type="button" data-motor="${id}" ${pick?'':'disabled'}><span>${stock[id][0]}<small>${hint}</small></span><b>${pick?money(pick.total):'—'}${pick?.remaining<0?'<small class="short">Over budget</small>':''}</b></button>`
+    }).join('')+'<button type="button" data-motor="" class="textblue">Return to automatic matching</button>';
+   list.querySelectorAll('[data-motor]').forEach(el=>el.onclick=()=>{
+    opt.motor=$('motor-pick').value=el.dataset.motor;$('constraints').open=!!opt.motor;
+    draw();$('recommend').scrollIntoView({block:'start'})
+   })
+  };
   target.querySelectorAll('[data-match]').forEach(el=>el.onclick=()=>{
    const y=dialog.scrollTop;draw(Number(el.dataset.match));dialog.scrollTop=y;
    target.querySelector('[aria-pressed="true"][data-match]')?.focus({preventScroll:true})
@@ -636,13 +732,13 @@ function openBudget(){
    }
   };
   show();
-  const expired=()=>!offline&&Object.keys(priced.rates).some(k=>Number.isFinite(priced.rates[k])&&!fresh(k));
+  const expired=()=>!offline&&Object.keys(priced.rates).some(k=>Number.isFinite(priced.rates[k])&&(!fresh(k)||feed.items[k].at!==priced.rates[k]));
   apply.onclick=()=>{
    if(over)return;
    if(expired()){runCheck();return}
    modal('Load '+p.name+'?',`<p>This replaces unsaved measurements and component positions. Your saved designs stay available.</p>
     ${row('Wing',dim(p.span)+' × '+dim(p.chord))}${row('Fuselage length',dim(p.length))}${row('Estimated loaded weight',weight(p.mass))}${row('Estimated cost',money(q.total))}
-    <p class="hint build-caution">Add the actual loaded weight, balance and thrust before relying on the checks. Save the design to keep the cost sheet.</p>`,
+    ${note}<p class="hint build-caution">Add the actual loaded weight, balance and thrust before relying on the checks. Save the design to keep the cost sheet.</p>`,
     '<button class="secondary" id="return-plan">Back</button>'+ok('Load design'));
    $('return-plan').onclick=()=>{open();if(offline||!feed.busy)draw(choice)};
    $('accept').onclick=()=>{if(expired()){open();return}close();resetModel({...airframe(q),build:snapshot(q,opt,priced)});notify(p.name+' loaded · Budget in Full report')}
