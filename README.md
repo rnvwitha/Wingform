@@ -1,4 +1,4 @@
-<img src="v13/dist/logo.svg" alt="" width="53">
+<img src="src/logo.svg" alt="" width="53">
 
 # Wingform
 
@@ -10,10 +10,10 @@ Open **Releases** on this repository and choose the file for your device.
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
-| Windows | `Wingform-1.3.exe` | x64 Windows 10 or 11 with Microsoft Edge WebView2 |
-| Android | `Wingform-1.3.1.apk` | Android 8.0 or later with Android System WebView |
+| Windows | `Wingform-1.4.exe` | x64 Windows 10 or 11 with Microsoft Edge WebView2 |
+| Android | `Wingform-1.4.apk` | Android 8.0 or later with Android System WebView |
 
-Version 1.3.1 fixes the Android startup page. Windows stays on 1.3. The Windows executable is unsigned. Verify the files against the release's `SHA256SUMS.txt` before installing.
+Version 1.4 adds an on-device build recommender on both platforms. The Windows executable is unsigned. Verify the files against the release's `SHA256SUMS.txt` before installing.
 
 ## Try a design
 
@@ -33,8 +33,12 @@ The example uses a rectangular wing, air density of 1.225 kg/m³ and an assumed 
 
 1. Open **Budget** and enter the amount available, your maximum span and the payload.
 2. Mark equipment you already have. Allow for delivery, taxes and a reserve.
-3. Compare the suggested dimensions, airframe materials, motor, battery, ESC, radio and servos. Check the remaining balance and review any shortfall.
+3. Compare **AI match**, **Closest cost** and **Spend less** when available. Review dimensions, materials, motor, battery, ESC, radio and servos. If nothing fits, the planner shows the shortfall and disables loading.
 4. Transfer the design to **Analyzer** to inspect its geometry and warnings. Save it locally or print a report.
+
+Open **Why this build** and choose **Prefer builds like this** to teach the local model. **Reset preferences** restores the original weights. See [How the ranking works](docs/RECOMMENDER.md).
+
+For individual Depron sheets, open **All prices → Edit prices** and enter your quote for a single 1,000 × 500 × 5 mm sheet. The planner compares the required number of sheets against the five-sheet pack. Offline mode includes an editable per-sheet estimate.
 
 The native apps check selected Indian retailers for matching in-stock items priced in INR. Quotes expire after 30 minutes. Store layouts, availability and final checkout prices can change. You can enter a local quote or select **Use offline estimates**. Some supplies use editable allowances.
 
@@ -45,7 +49,7 @@ The native apps check selected Indian retailers for matching in-stock items pric
 From the repository root, run the following command with Python 3.
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1 --directory v13/dist
+python -m http.server 8000 --bind 127.0.0.1 --directory src
 ```
 
 Open [localhost on port 8000](http://127.0.0.1:8000/). Select **Use offline estimates** in Budget. A static server has no native retailer bridge.
@@ -56,9 +60,9 @@ Run `npm test` with Node.js 22 or newer. The tests use local examples and synthe
 
 | Path | Contents |
 | --- | --- |
-| [v13/dist](v13/dist) | Editable interface, 3D renderer, calculations and price parser |
+| [src](src) | Editable interface, 3D renderer, calculations and price parser |
 | [mobile](mobile) | Android WebView host and resources |
 | [win](win) | Windows WebView2 host and resources |
 | [tests](tests) | Flight, budget and retailer checks |
 
-The app uses [Inter](v13/dist/fonts/OFL.txt), [Lucide](v13/dist/lucide-license.txt) and the [WebView2 loader](licenses/webview2/LICENSE.txt). See the [third-party notices](licenses/webview2/NOTICE.txt).
+The app uses [Inter](src/fonts/OFL.txt), [Lucide](src/lucide-license.txt) and the [WebView2 loader](licenses/webview2/LICENSE.txt). See the [third-party notices](licenses/webview2/NOTICE.txt).

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>Wingform — RC Aircraft Analyzer</title>
+<meta name="description" content="Explore a 3D RC plane, estimate stall speed, find a starting center of gravity and check the proportions of a high-wing trainer.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preload" href="fonts/Inter_400Regular.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/Inter_700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <div class="shell nav">
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 34" fill="none"><path fill="#2463ED" d="M1 2h40L29 10H5z"/><path fill="#2463ED" d="M6.5 13h26l-11 7h-11z"/><path fill="#1644BB" d="M12 23h12l-8 8z"/></svg>Wingform</div>
+  <nav aria-label="Workspace">
+   <button id="home" class="navitem active" aria-current="page"><i data-icon="SlidersHorizontal"></i>Analyzer</button>
+   <button id="budget" class="navitem"><i data-icon="Calculator"></i>Budget</button>
+   <button id="designs" class="navitem" aria-label="My designs"><i data-icon="FolderOpen"></i><span>My designs</span></button>
+  </nav>
+  <div class="actions">
+   <button id="guide" class="plain" aria-label="Guide"><i data-icon="BookOpen"></i><span>Guide</span></button>
+   <button id="save" class="primary"><i data-icon="Save"></i> <span>Save<span class="long"> design</span></span></button>
+  </div>
+ </div>
+</header>
+<main class="shell workspace">
+ <section id="inputs" class="card">
+  <div class="input-title">
+   <h1>Design inputs</h1>
+   <label class="select"><select id="units" aria-label="Measurement units"><option value="metric">Metric</option><option value="imperial">Imperial</option></select><i data-icon="ChevronDown"></i></label>
+  </div>
+  <div id="groups"></div>
+  <div class="input-foot">
+   <button id="suggest" class="plain textblue"><i data-icon="DraftingCompass"></i>Suggest sizes</button>
+   <button id="reset" class="plain"><i data-icon="RotateCcw"></i>Reset</button>
+  </div>
+ </section>
+ <section class="card stage" id="stage" aria-label="Interactive aircraft model">
+  <div id="model" tabindex="0" role="img" aria-label="3D aircraft. Drag or use arrow keys to rotate. Press Home to return to 3D view.">
+    <canvas class="airplane"></canvas><canvas class="shadow"></canvas><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+  </div>
+  <div class="stage-top">
+    <button id="rename" aria-label="Rename design"><span id="plane-name">High-wing trainer</span><i data-icon="Pencil"></i></button>
+    <div class="view-controls" role="group" aria-label="View angle">
+     <button data-view="iso" aria-pressed="true"><i data-icon="Box"></i>3D</button>
+     <button data-view="top" aria-pressed="false">Top</button>
+     <button data-view="side" aria-pressed="false">Side</button>
+     <button data-view="front" aria-pressed="false">Front</button>
+    </div>
+  </div>
+  <div class="drag-tip"><i data-icon="Orbit"></i>Drag to rotate</div>
+  <div class="view-tools">
+   <button id="measure" class="tool" aria-label="Show measurements" title="Show measurements" aria-pressed="true"><i data-icon="Ruler"></i></button>
+   <div class="zoom"><button class="tool" id="zoom-out" aria-label="Zoom out" title="Zoom out"><i data-icon="Minus"></i></button><button class="tool" id="zoom-in" aria-label="Zoom in" title="Zoom in"><i data-icon="Plus"></i></button></div>
+   <button class="tool" id="expand" aria-label="Expand model" title="Expand model"><i data-icon="Maximize"></i></button>
+  </div>
+ </section>
+ <section class="card report-summary">
+  <div class="verdict">
+   <div id="result-mark"></div>
+   <div id="outcome" aria-live="polite" aria-atomic="true"><h2 id="headline"></h2><p id="summary"></p></div>
+   <button id="report" class="secondary"><i data-icon="FileChartColumn"></i><span>Full report</span></button>
+  </div>
+  <div id="metrics"></div>
+ </section>
+ <div class="disclaimer"><i data-icon="Info"></i><span>Estimates for straight-wing RC trainers. Always verify balance, controls and structure before flying.</span></div>
+</main>
+<button id="mobile-report" hidden><span id="mini-verdict"></span><span>Full report</span></button>
+<dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div id="print-area"></div>
+<noscript>Turn on JavaScript to use the aircraft analyzer.</noscript>
+<script type="module" src="./app.js"></script>
+</body></html>
