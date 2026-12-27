@@ -457,3 +457,37 @@ details ul{padding-left:20px}
 #motor-results button b{flex-shrink:0;white-space:nowrap}
 #motor-results button span{min-width:0}
 .power-check .key-val strong{max-width:58%}
+.goals{display:grid;grid-template-columns:1fr 1fr;background:#edf2fa;border-radius:11px;padding:4px;gap:4px;margin:0 0 16px}
+.goals button{font-size:.87rem;font-weight:600;min-height:36px;border-radius:8px;color:#506482}
+.goals button[aria-pressed=true]{background:white;color:#174cbb;box-shadow:0 1px 4px #193a6a20}
+.rules{margin-top:12px}
+.rules[hidden]{display:none}
+.planner .rules .hint{margin:6px 0}
+.cargo-card{padding:16px 18px;background:#102b50;color:#fff;border-radius:15px;margin-top:10px}
+.cargo-title{font-size:.71rem;color:#9dc5ff;letter-spacing:.055em;font-weight:650;text-transform:uppercase}
+.cargo-hero{display:flex;align-items:baseline;gap:12px;line-height:1.35;font-variant-numeric:tabular-nums}
+.cargo-hero strong{font-size:2rem;letter-spacing:-.04em}
+.cargo-hero b{color:#7ee2c6;font-size:1.12rem}
+.cargo-name{font-size:.91rem;color:#e4efff}
+.cargo-scale{display:flex;flex-wrap:wrap;gap:5px;margin:13px 0 14px}
+.cargo-scale i{background:radial-gradient(circle at 34% 27%,white 28%,#d0e4ff 72%,#7c9bc9);border-radius:50%;height:16px;width:16px}
+.cargo-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px solid #365478;padding-top:11px}
+.cargo-metrics span{color:#b9cfec;font-size:.76rem}
+.cargo-metrics b{display:block;color:white;font-size:.95rem;margin-top:3px}
+.planner .cargo-card p{color:#d8e8ff;margin:12px 0 5px;font-size:.83rem;line-height:1.4}
+.cargo-card small{color:#ffdaa3;font-size:.77rem;display:block}
+.planner details.cargo-read{font-size:.86rem;margin:9px 0;padding:11px 12px;border:1px solid #dbe4f1;border-radius:12px}
+.cargo-read summary{color:#2557b6}
+#recommend .match-choices button b+b{font-size:.75rem;font-weight:400}
+@media(max-width:360px){.cargo-card{padding:13px 12px}.cargo-metrics b{font-size:.82rem}.goals button{font-size:.8rem}.cargo-hero strong{font-size:1.65rem}}
+.match-choices.layouts17{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.layouts17 button{min-width:0;line-height:1.4}
+.concept17{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;border:1px solid #ccdcf5;border-radius:14px;background:#f2f7ff;padding:9px 12px;color:#1b3557}
+.plan17{display:block;width:100%;max-width:260px;max-height:180px;margin:0 auto}
+.concept17 div{display:grid;font-size:.84rem;gap:4px}
+.concept17 small{color:#08685e;font-size:.78rem}
+.stress17{display:flex;align-items:center;gap:12px;margin:8px 0 10px;padding:10px 12px;background:#fff5df;color:#86501c;border-radius:11px;line-height:1.45;font-size:.82rem}
+.stress17 strong{font-size:1.04rem;white-space:nowrap}
+.cargo-name+.cargo-metrics{margin-top:12px}
+@media(max-width:565px){.match-choices.layouts17{grid-template-columns:repeat(3,minmax(0,1fr))}.layouts17 button{padding:6px 2px}.layouts17 button span{font-size:.73rem}.layouts17 button b{font-size:.85rem}}
+.planner .hint.near-limit{color:#92450d;font-weight:500}.model-options>div{min-width:0}.model-options{margin-top:10px}.model-options label{white-space:nowrap}

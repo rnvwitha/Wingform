@@ -90,7 +90,7 @@ void alternative(){
     closing=true;
     if(MessageBoxW(frame,L"Wingform could not start Microsoft Edge WebView2. Open the offline calculator in your default browser instead?\n\nThe browser will use separate local storage for saved designs.",L"Wingform",MB_ICONINFORMATION|MB_YESNO)==IDYES){
         wchar_t path[512];
-        StringCchPrintfW(path,ARRAYSIZE(path),L"%ls\\Wingform-1.5.html",appdir);
+        StringCchPrintfW(path,ARRAYSIZE(path),L"%ls\\Wingform-1.7.html",appdir);
         HANDLE h=installResource(path,page);
         bool ok=(h!=INVALID_HANDLE_VALUE);
         if(ok) {

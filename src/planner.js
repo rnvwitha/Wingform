@@ -26,6 +26,11 @@ function result(priced,mode){
 }
 export function planBudget(opt,offline=false){
  if(offline||feed.busy)return result(resolved(opt,true),offline?'offline':'preview');
+ // Compare all available lines, including local sheets, before maximizing payload.
+ if(opt.goal==='cargo'){
+  const blend=result(mixedPrices(opt),'mixed');
+  return blend.choices.length?blend:result(mixedPrices(opt,true),'alternate');
+ }
  // Prefer a complete affordable quote with verified catalogue items.
  const strict=result(resolved(opt),'checked');
  const first=strict.choices[0];

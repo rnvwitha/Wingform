@@ -119,7 +119,8 @@ function build(d,m){
    grid(26,1,(u,v)=>edge(v?1-u*.5:u*.5,j),m.blue,undefined,.1,j?1:-1)
   }
  }
- const wingZ=L*.083;
+ const cargo=d.build?.design?.cargo;
+ const wingZ=L*(cargo?.type==='sail'?.052:.083);
  foil(B,C,le,wingZ,.117,m.wing,B*.017);
  foil(hs,hc,L-hc,L*.036,.067,m.tail,0);
  // Tapered vertical fin with a separate rudder hinge printed on both faces.
@@ -133,6 +134,14 @@ function build(d,m){
  // Fuselage stations: x, half width, bottom, top.
  const nose=clamp(.18,le/L,.4), mid=clamp(.38,(le+C*.61)/L,.54);
  const stations=[[.046,.032,-.032,.031],[.052,.041,-.041,.04],[.076,.053,-.047,.045],[.14,.059,-.052,.049],[nose*.72,.059,-.053,.050],[nose,.06,-.055,.084],[mid,.057,-.049,.083],[mid+.044,.052,-.041,.067],[.61,.039,-.026,.045],[.82,.024,.002,.041],[.97,.012,.017,.037],[1,.004,.026,.033]];
+ if(cargo){
+  const width=d.build.design.width/L,height=d.build.design.height/L;
+  for(let j=2;j<stations.length-1;j++){
+   stations[j][1]*=width/.12;
+   stations[j][2]=.083+(stations[j][2]-.083)*height/.139;
+   if(j>=4&&j<=6)stations[j][1]=width/2;
+  }
+ }
  const station=(i,v)=>{
   const [x,w,z0,z1]=stations[i],sq=t=>Math.sign(t)*pow(abs(t),i<2?.86:.57);
   return [x*L,w*L*sq(sin(v*TAU)),(z0+(z1-z0)*(.5+.5*sq(cos(v*TAU))))*L]
@@ -158,7 +167,7 @@ function build(d,m){
   wheel(...p(.259,.151,-.129),L*.045);
   rod(p(.895,.01,.015),p(.948,.004,-.035),L*.0032,graphite);
   // wing lift struts
-  rod(p(nose+.046,.054,-.037),[le+C*.36,s*B*.299,wingZ+B*.01],.0045*L,metal)
+  if(cargo?.type!=='sail')rod(p(nose+.046,.054,-.037),[le+C*.36,s*B*.299,wingZ+B*.01],.0045*L,metal)
  }
  wheel(L*.944,0,-.04*L,.021*L);
  rod([.047*L,0,0],[.038*L,0,0],.033*L,graphite,.029*L,30)

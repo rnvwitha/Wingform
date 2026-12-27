@@ -12,13 +12,13 @@ const base=txt(dist+'index.html').replace(/<link rel="preload".*\n/,'').replace(
 for(const platform of ['windows','android']){
  const credits=[['Inter typeface',dist+'fonts/OFL.txt'],['Lucide icons',dist+'lucide-license.txt']];
  if(platform==='windows')credits.push(['Microsoft WebView2 loader','licenses/webview2/LICENSE.txt'],['Third-party notices','licenses/webview2/NOTICE.txt']);
- const notices='<details class="credits"><summary>Wingform 1.5 · Licenses</summary>'+credits.map(([name,f])=>'<h3>'+name+'</h3><pre>'+esc(txt(f))+'</pre>').join('')+'</details>';
+ const notices='<details class="credits"><summary>Wingform 1.7 · Licenses</summary>'+credits.map(([name,f])=>'<h3>'+name+'</h3><pre>'+esc(txt(f))+'</pre>').join('')+'</details>';
  let js=txt(dist+'app.js').replaceAll('in this browser','on this device').replaceAll('from this browser','from this device').replaceAll('Browser storage','Local storage').replaceAll('Allow local storage to save your models here.','Check your available storage.').replace("+sources(),ok('Got it')",()=>"+sources()+"+JSON.stringify(notices)+",ok('Got it')");
  
  
  if(platform==='android'){
   js=js.replaceAll(' target="_blank" rel="noopener"',' rel="noreferrer"');
-  js=js.replace('close();window.print();report()', "location.href='wingform://print/'");
+  js=js.replaceAll('close();window.print();report()', "location.href='wingform://print/'");
   js+=`
    window.wingformBack=()=>{
     if(dialog.open){dialog.close();return true}
@@ -35,7 +35,7 @@ for(const platform of ['windows','android']){
  const hash=createHash('sha256').update(code).digest('base64');
  const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-'+hash+'\'; style-src \'unsafe-inline\'; font-src data:; img-src data:; connect-src \'self\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
  const html=base.replace('<meta name="theme-color"',csp+'<meta name="theme-color"').replace('<script type="module" src="./app.js"></script>',()=>'<script>'+code+'</script>');
- if(html.includes('src="./')||html.includes('href="fonts/')||html.includes('url(fonts')||!html.includes('Wingform 1.5')) throw Error('Bundle incomplete');
+ if(html.includes('src="./')||html.includes('href="fonts/')||html.includes('url(fonts')||!html.includes('Wingform 1.7')) throw Error('Bundle incomplete');
  const where=platform==='android'?'mobile/assets':'win';
  mkdirSync(where,{recursive:true});write(where+'/index.html',html);
  console.log(platform,Buffer.byteLength(html),'bytes',hash)

@@ -2,7 +2,7 @@
 
 # Wingform
 
-**Plan a high-wing RC plane from a sketch or a budget.** Wingform connects a 3D model, flight estimates and a parts list so you can compare designs before cutting foam or ordering electronics.
+**Plan a rectangular-wing RC plane from a sketch or a budget.** Wingform connects a 3D model, flight estimates and a parts list so you can compare designs before cutting foam or ordering electronics.
 
 ## Get the app
 
@@ -10,10 +10,16 @@ Open **Releases** on this repository and choose the file for your device.
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
-| Windows | `Wingform-1.5.exe` | x64 Windows 10 or 11 with Microsoft Edge WebView2 |
-| Android | `Wingform-1.5.apk` | Android 8.0 or later with Android System WebView |
+| Windows | `Wingform-1.7.exe` | x64 Windows 10 or 11 with Microsoft Edge WebView2 |
+| Android | `Wingform-1.7.apk` | Android 8.0 or later with Android System WebView |
 
-Version 1.5 shows an estimate immediately and keeps the design visible if price checks fail. The Windows executable is unsigned. Verify the files against the release's `SHA256SUMS.txt` before installing.
+Version 1.7 shows an estimate immediately and keeps the design visible if price checks fail. The Windows executable is unsigned. Verify the files against the release's `SHA256SUMS.txt` before installing.
+
+## Maximize golf-ball capacity
+
+Choose **Budget → Max golf balls → 5 layouts** to compare single-motor wide-body, twin-boom, biplane, tandem and flying-wing concepts. The model estimates capacity in whole 45 g balls. Adjust the comparison target, review a lower-power scenario, recheck measurements and print a dedicated design report. The 36-ball reference has no effect on ranking. The model cannot verify flight or strength.
+
+See [layout assumptions and equations](docs/LAYOUTS.md). Select **Classic 3** to use the [previous cargo search](docs/PAYLOAD.md).
 
 ## Try a design
 

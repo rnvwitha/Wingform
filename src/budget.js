@@ -1,4 +1,6 @@
+import {layouts,layoutChoices,checkLayout} from './layouts.js';
 import {motors,batteries,escSpec,servos,driveOptions,wiresFor,chargerFor,propCount,electrical,controlsNeeded,fitted} from './power.js';
+import {types,typeName,cargoChoices,ballGrams} from './cargo.js';
 import {rank} from './ranker.js';
 import {legacyPlan} from './legacy.js';
 import {calculate,initial,fields} from './flight.js';
@@ -6,6 +8,8 @@ import {calculate,initial,fields} from './flight.js';
 // Price allowances in whole Indian rupees. Each code denotes a single unit or a named pack.
 // A quote for one item is reused across all designs that specify the same item.
 export const stock={
+ bracing:['Frame reinforcement kit',320,'Estimated allowance for load spreaders, local supports, mounting and bracing. Verify strength and actual weight.'],
+ tray:['Padded internal tray and cover',180,'Closed lightweight tray, dividers and positive retention. Estimate excludes golf balls. Check fit and retention under load.'],
  mini:['SunnySky X2204 1480 KV',1700,'19.6 g motor. GWS 8 × 4 on 3S. Local cost allowance.'],
  light:['SunnySky X2208 1260 KV',2100,'46 g motor. GWS 8 × 4.3 on 3S. Local cost allowance.'],
  cruise:['SunnySky X2212-III 980 KV',2900,'57 g motor. APC 9 × 4.5 on 3S. Confirm the exact winding and prop series.'],
@@ -75,7 +79,9 @@ function validSpan(raw){
 export function config(raw={}){
  const opts={budget:inputMoney(raw?.budget)||12000,reserve:[0,5,10,15,20].includes(raw?.reserve)?raw.reserve:10,
   owned:{},prices:{},quantities:{},extras:inputMoney(raw?.extras,999999)||0,
-  payload:Number.isInteger(raw?.payload)&&raw.payload>=0&&raw.payload<=450?raw.payload:0,
+  benchmark:Number.isSafeInteger(raw?.benchmark)&&raw.benchmark>=0&&Number.isSafeInteger(raw.benchmark*45)?raw.benchmark:36,
+  explore:raw?.explore===true,goal:raw?.goal==='cargo'?'cargo':'trainer',event:raw?.event==='open'?'open':'techfest',
+  payload:Number.isSafeInteger(raw?.payload)&&raw.payload>=0?raw.payload:0,
   limit:validSpan(raw)?raw.limit:null,
   exact:raw?.exact===true&&validSpan(raw),
   motor:Object.prototype.hasOwnProperty.call(motors,raw?.motor)?raw.motor:'',
@@ -135,7 +141,7 @@ const radios=[['basic',0],['radio',4.3]];
 const bases=[['foam5','pineKit',180,0],['foam5','strongKit',180,1.7],['foam5','tube',180,3.2],['epp','tube',150,6.1]];
 export const catalog=[
  ['Power and controls',['mini','light','fast','slow','cruise','lift','gws40','gws8','apc9','apc12','prop86','prop9','smallDrive','medESC','largeESC','tiny','compact','pack15','bonka','servo','metal','splitter','wires','loom30']],
- ['Materials and hardware',['board','foam5','epp','pineKit','strongKit','tube','plySheet','rods','links','bond','tape','wheels','gear']],
+ ['Materials and hardware',['bracing','tray','board','foam5','epp','pineKit','strongKit','tube','plySheet','rods','links','bond','tape','wheels','gear']],
  ['Radio and charging',['basic','radio','aa','charge','adjustable']]
 ];
 export function historyQuote(raw){
@@ -146,7 +152,7 @@ export function historyQuote(raw){
   const p=raw.design,valid=(o)=>o&&Object.entries(o).every(([k,v])=>Object.hasOwnProperty.call(stock,k)&&Number.isInteger(v)&&v>0&&v<500);
   if((!p.charger||['charge','adjustable'].includes(p.charger))&&valid(p.electronics)&&valid(p.materials)&&(p.radio==='compactRadio'||radios.some(([k])=>k===p.radio))&&
     ['span','length','width','height','mass','chord'].every(k=>Number.isFinite(p[k])&&p[k]>0&&p[k]<5000)){
-   return quote({...p,name:'Trainer '+p.span},opt)
+   return quote({...p,name:typeName(p.cargo?.type,p.span)},opt)
   }
  }
  return optimize(opt)
@@ -158,7 +164,7 @@ export function snapshot(q,opt,priced=opt){
 // recorded spend, and reuse those comparisons while someone types the amount.
 let frontier,recordsByCost;
 const recentSearches=new Map();
-function search(o){
+function equipment(o){
  const costs={},held=o.quantities;
  for(const k in stock)costs[k]=o.blocked?.[k]?Infinity:(o.prices[k]??stock[k][1]);
  const cost=(k,n=1)=>o.owned[k]||(held[k]||0)>=n?0:(n-(held[k]||0))*costs[k];
@@ -185,6 +191,10 @@ function search(o){
     utility:benefit+rs+headroom+(spec.gf?9:0)+Math.min(3,power.energyIndex*.5)});
   }
  }
+ return {eq,cost,held};
+}
+function search(o){
+ const {eq,cost,held}=equipment(o);
  if(!eq.length){recordsByCost=[];return []}
  // One continuous stock length per half-wing. Physical stock bounds work even
  // for an extremely large user maximum. The entered cap itself is never changed.
@@ -270,6 +280,7 @@ function prepare(o){
  recentSearches.set(key,{frontier,recordsByCost});
 }
 export function optimize(o){
+ if(o.goal==="cargo")return suggestions(o)[0]||null;
  prepare(o);
  if(!frontier.length)return null;
  let i=0;
@@ -277,6 +288,11 @@ export function optimize(o){
  return {...assemble(frontier[i],o),next:frontier[i+1]?.total??null}
 }
 export function suggestions(o,weights){
+ if(o.goal==='cargo'){
+  const {eq,cost}=equipment(o);
+  if(o.explore)return layoutChoices(o,eq,cost,bases).map(r=>({...assemble(r,o),label:layouts[r.cargo.type].label,nextStep:r.nextStep}));
+  return cargoChoices(o,eq,cost,bases).map(r=>({...assemble(r,o),label:types[r.type].label,nextStep:r.nextStep}));
+ }
  prepare(o);
  if(!recordsByCost.length)return [];
  const affordable=recordsByCost.filter(x=>x.total<=o.budget);
@@ -288,11 +304,21 @@ export function suggestions(o,weights){
 function assemble(record,o){
  const {span,chord,length,width,height,units,tape,rods,brace,gear,skin,spar,mass,sheets,kit,foam,structure,total}=record;
  const {motor,prop,esc,pack,servo,count,radio,charger,loom}=kit;
- const plan={name:'Trainer '+span,span,chord,length,width,height,mass,
+ const cargo=record.cargo;
+ const plan={name:typeName(cargo?.type,span),span,chord,length,width,height,mass,
   electronics:{[motor]:1,[esc]:1,[prop]:propCount(motor),[pack]:1,[servo]:count,...(count===4?{splitter:1}:{}),[loom]:1},
   materials:{[skin]:units,[spar]:1,plySheet:brace?2:1,links:1,rods,tape,bond:1,[gear]:1},radio,aa:radio==='compactRadio'?8:4,
   motor,prop,esc,pack,servo,count,charger,loom,skin,spar,brace,sheets,foam,structure,base:kit.base,gear,payload:o.payload};
- if(!fitted(plan,calculate({...initial,span,chord,length})))throw Error('Power combination outside screening limits');
+ if(cargo){
+  plan.cargo=cargo;
+  plan.materials.tray=1;
+  plan.payload=cargo.balls*ballGrams;
+ }
+ if(cargo?.geometry){
+  plan.name=layouts[cargo.type].name+' '+span;
+  plan.materials.bracing=1;plan.materials[spar]=record.spars;plan.materials.plySheet=record.ply;
+  if(!checkLayout(plan))throw Error('Layout failed power check');
+ }else if(!fitted(plan,calculate({...initial,span,chord,length})))throw Error('Power combination outside screening limits');
  const q=quote(plan,o);
  if(total!==q.total)throw Error('Quote mismatch');
  return q

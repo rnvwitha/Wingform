@@ -81,7 +81,7 @@ public final class MainActivity extends Activity {
             conn.setConnectTimeout(7000);
             conn.setReadTimeout(9500);
             conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent","Wingform/1.5 (RC price lookup)");
+            conn.setRequestProperty("User-Agent","Wingform/1.7 (RC price lookup)");
             conn.setRequestProperty("Cache-Control","no-cache");
             if(conn.getResponseCode()!=200)return plainPage(null);
             long stop=android.os.SystemClock.elapsedRealtime()+14000;

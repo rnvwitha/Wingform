@@ -15,7 +15,7 @@ struct Net {
 DWORD WINAPI fetchShop(void* param){
     Job& job=*static_cast<Job*>(param);
     const auto& shop=shops[&job-jobs];
-    Net session{WinHttpOpen(L"Wingform/1.5 (RC price lookup)",WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,nullptr,nullptr,0)};
+    Net session{WinHttpOpen(L"Wingform/1.7 (RC price lookup)",WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,nullptr,nullptr,0)};
     if(!session.h)return 1;
     WinHttpSetTimeouts(session.h,6000,7000,9500,9500);
     Net host{WinHttpConnect(session.h,shop.host,INTERNET_DEFAULT_HTTPS_PORT,0)};
